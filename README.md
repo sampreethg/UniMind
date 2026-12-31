@@ -6,6 +6,7 @@
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit%20%E2%89%A51.35-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![FAISS](https://img.shields.io/badge/vector%20index-FAISS%20IndexIDMap2-0467DF?style=flat-square)](https://github.com/facebookresearch/faiss)
 [![Inference](https://img.shields.io/badge/inference-Ollama%20(Local)-000000?style=flat-square)](https://ollama.com/)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPLv3-blue?style=flat-square)](LICENSE)
 
 UniMind ingests institutional documents (`.pdf`, `.docx`, `.txt`), indexes dense semantic embeddings alongside relational metadata, and answers user queries strictly from retrieved passages with inline `[Filename, Page X]` citations. All document parsing, embedding generation, vector search, and LLM inference execute locally with no third-party LLM API keys or outbound document transmission.
 
@@ -401,4 +402,4 @@ Potential next steps for taking UniMind toward multi-user institutional producti
 
 ## License
 
-No `LICENSE` file is currently committed to this repository. All rights are reserved by the repository owner unless a license is added.
+Licensed under the [GNU Affero General Public License v3.0 (AGPLv3)](LICENSE). Any distributed or network-hosted modified version of UniMind must make its corresponding source code available under the same license.
