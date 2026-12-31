@@ -1,4 +1,4 @@
-# UniMind
+# DocAnchor
 
 **Local-first, citation-grounded Retrieval-Augmented Generation (RAG) assistant for academic regulations, syllabi, and institutional policy documents.**
 
@@ -8,7 +8,7 @@
 [![Inference](https://img.shields.io/badge/inference-Ollama%20(Local)-000000?style=flat-square)](https://ollama.com/)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPLv3-blue?style=flat-square)](LICENSE)
 
-UniMind ingests institutional documents (`.pdf`, `.docx`, `.txt`), indexes dense semantic embeddings alongside relational metadata, and answers user queries strictly from retrieved passages with inline `[Filename, Page X]` citations. All document parsing, embedding generation, vector search, and LLM inference execute locally with no third-party LLM API keys or outbound document transmission.
+DocAnchor ingests institutional documents (`.pdf`, `.docx`, `.txt`), indexes dense semantic embeddings alongside relational metadata, and answers user queries strictly from retrieved passages with inline `[Filename, Page X]` citations. All document parsing, embedding generation, vector search, and LLM inference execute locally with no third-party LLM API keys or outbound document transmission.
 
 ---
 
@@ -46,7 +46,7 @@ UniMind ingests institutional documents (`.pdf`, `.docx`, `.txt`), indexes dense
 
 ## Architecture
 
-UniMind splits into two decoupled flows sharing a local dual store (`faiss_index.bin` + `documents.db`):
+DocAnchor splits into two decoupled flows sharing a local dual store (`faiss_index.bin` + `documents.db`):
 
 ```mermaid
 flowchart TB
@@ -123,7 +123,7 @@ university_rag_assistant/
 ├── sample_regulations.txt   # Sample institutional regulation corpus for quick verification
 ├── requirements.txt         # Python dependency constraints (pins numpy<2.0.0 for FAISS)
 ├── Dockerfile               # Lean CPU-only Python 3.11 container image (non-root)
-├── docker-compose.yml       # Full-stack Compose setup (Ollama + UniMind + persistent volumes)
+├── docker-compose.yml       # Full-stack Compose setup (Ollama + DocAnchor + persistent volumes)
 ├── .dockerignore            # Keeps build context minimal and excludes local state/secrets
 ├── .streamlit/
 │   └── config.toml          # Headless server config (port 8501; see Security note)
@@ -203,11 +203,11 @@ By default, the app listens on `http://localhost:8501` using `.streamlit/config.
 
 ## Run with Docker
 
-The repository includes a [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), and [`docker-compose.yml`](docker-compose.yml) so UniMind runs consistently on Windows, macOS, and Linux.
+The repository includes a [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), and [`docker-compose.yml`](docker-compose.yml) so DocAnchor runs consistently on Windows, macOS, and Linux.
 
 ### Option A: Full Stack with Docker Compose (Recommended)
 
-Starts both **Ollama** and **UniMind** with persistent named volumes for models, SQLite/FAISS data (`/app/data`), and the Hugging Face embedding cache:
+Starts both **Ollama** and **DocAnchor** with persistent named volumes for models, SQLite/FAISS data (`/app/data`), and the Hugging Face embedding cache:
 
 ```bash
 docker compose up --build -d
@@ -227,7 +227,7 @@ To stop the stack while keeping indexed documents and downloaded models:
 docker compose down
 ```
 
-### Option B: UniMind Container Only (Using Host Ollama)
+### Option B: DocAnchor Container Only (Using Host Ollama)
 
 If Ollama is already running on your host machine:
 
@@ -342,7 +342,7 @@ Last verified run: **`9 passed in 54.54s`** on Python 3.12.0 (`pytest 9.1.1`). T
 ## Security & Privacy Posture
 
 - **Local Document Processing:** Uploaded files, chunk text, embeddings, and chat prompts stay on the host machine and are never transmitted to external LLM APIs.
-- **No Application-Layer Auth:** UniMind does not include user authentication, RBAC, or multi-tenant isolation. Do not expose port `8501` directly to untrusted networks.
+- **No Application-Layer Auth:** DocAnchor does not include user authentication, RBAC, or multi-tenant isolation. Do not expose port `8501` directly to untrusted networks.
 - **Streamlit Server Flags:** `.streamlit/config.toml` sets `enableCORS = false` and `enableXsrfProtection = false` to support headless/tunneled demos. Re-enable XSRF protection and place the app behind an authenticated reverse proxy before any shared or institutional deployment.
 - **First-Run External Requests:** Beyond downloading `all-MiniLM-L6-v2` (on first startup) and Ollama weights (`ollama pull`), the UI stylesheet imports `Plus Jakarta Sans` from Google Fonts in the browser; in strictly air-gapped environments, the browser cleanly falls back to system sans-serif fonts.
 - **Git Hygiene:** Local stores (`documents.db`, `faiss_index.bin`), `.streamlit/secrets.toml`, tunnel binaries, and logs are excluded via `.gitignore`.
@@ -389,7 +389,7 @@ Cloudflare Quick Tunnels issue an ephemeral `https://*.trycloudflare.com` URL th
 
 ## Roadmap
 
-Potential next steps for taking UniMind toward multi-user institutional production:
+Potential next steps for taking DocAnchor toward multi-user institutional production:
 
 - Hybrid retrieval (BM25 + dense FAISS via Reciprocal Rank Fusion) with optional cross-encoder reranking
 - Configurable environment variables for `FAISS_INDEX_PATH`, embedding model, `top_k`, chunk parameters, and LLM timeout
@@ -402,4 +402,4 @@ Potential next steps for taking UniMind toward multi-user institutional producti
 
 ## License
 
-Licensed under the [GNU Affero General Public License v3.0 (AGPLv3)](LICENSE). Any distributed or network-hosted modified version of UniMind must make its corresponding source code available under the same license.
+Licensed under the [GNU Affero General Public License v3.0 (AGPLv3)](LICENSE). Any distributed or network-hosted modified version of DocAnchor must make its corresponding source code available under the same license.
