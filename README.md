@@ -10,7 +10,6 @@
 UniMind ingests institutional documents (`.pdf`, `.docx`, `.txt`), indexes dense semantic embeddings alongside relational metadata, and answers user queries strictly from retrieved passages with inline `[Filename, Page X]` citations. All document parsing, embedding generation, vector search, and LLM inference execute locally with no third-party LLM API keys or outbound document transmission.
 
 ---
-## RAG Pipeline Architecture
 
 ## Table of Contents
 
