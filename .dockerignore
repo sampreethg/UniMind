@@ -1,0 +1,50 @@
+# Version control & CI
+.git/
+.gitignore
+.github/
+
+# Virtual environments & Python caches
+venv/
+env/
+ENV/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local runtime state & secrets
+documents.db
+*.db
+*.sqlite
+faiss_index.bin
+data/
+.streamlit/secrets.toml
+
+# Local tools & logs
+cloudflared.exe
+.cloudflared/
+*.log
+
+# Docs & media not needed at runtime
+README.md
+mermaid-diagram.png
+test_rag.py
+
+# Editor & agent scaffolding
+.vscode/
+.idea/
+.agent/
+.agents/
+.gemini/
+.gsd/
+adapters/
+scripts/
+GSD-STYLE.md
+PROJECT_RULES.md
+VERSION
+model_capabilities.yaml
+
+# OS metadata
+.DS_Store
+Thumbs.db

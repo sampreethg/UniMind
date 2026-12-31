@@ -18,6 +18,7 @@ UniMind ingests institutional documents (`.pdf`, `.docx`, `.txt`), indexes dense
 - [Repository Layout](#repository-layout)
 - [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
+- [Run with Docker](#run-with-docker)
 - [Configuration](#configuration)
 - [Verification & Sample Walkthrough](#verification--sample-walkthrough)
 - [Testing](#testing)
@@ -120,6 +121,9 @@ university_rag_assistant/
 ├── test_rag.py              # Pytest unit and integration suite (9 tests)
 ├── sample_regulations.txt   # Sample institutional regulation corpus for quick verification
 ├── requirements.txt         # Python dependency constraints (pins numpy<2.0.0 for FAISS)
+├── Dockerfile               # Lean CPU-only Python 3.11 container image (non-root)
+├── docker-compose.yml       # Full-stack Compose setup (Ollama + UniMind + persistent volumes)
+├── .dockerignore            # Keeps build context minimal and excludes local state/secrets
 ├── .streamlit/
 │   └── config.toml          # Headless server config (port 8501; see Security note)
 └── .gitignore               # Excludes venvs, bytecode, local DB/FAISS binaries, secrets, logs
@@ -196,6 +200,51 @@ By default, the app listens on `http://localhost:8501` using `.streamlit/config.
 
 ---
 
+## Run with Docker
+
+The repository includes a [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), and [`docker-compose.yml`](docker-compose.yml) so UniMind runs consistently on Windows, macOS, and Linux.
+
+### Option A: Full Stack with Docker Compose (Recommended)
+
+Starts both **Ollama** and **UniMind** with persistent named volumes for models, SQLite/FAISS data (`/app/data`), and the Hugging Face embedding cache:
+
+```bash
+docker compose up --build -d
+```
+
+Pull the LLM once inside the Ollama container:
+
+```bash
+docker compose exec ollama ollama pull qwen2.5-coder:7b
+```
+
+Open `http://localhost:8501`.
+
+To stop the stack while keeping indexed documents and downloaded models:
+
+```bash
+docker compose down
+```
+
+### Option B: UniMind Container Only (Using Host Ollama)
+
+If Ollama is already running on your host machine:
+
+```bash
+docker build -t unimind .
+docker run --rm -p 8501:8501 \
+  -e OLLAMA_BASE_URL=http://host.docker.internal:11434/v1 \
+  -e OLLAMA_MODEL=qwen2.5-coder:7b \
+  -v unimind_data:/app/data \
+  -v hf_cache:/app/.cache/huggingface \
+  --add-host=host.docker.internal:host-gateway \
+  unimind
+```
+
+> **Note:** `Dockerfile` installs CPU-only PyTorch wheels to keep the image lean and runs as a non-root user (`appuser`).
+
+---
+
 ## Configuration
 
 All runtime environment variables are optional and fall back to local defaults:
@@ -205,6 +254,7 @@ All runtime environment variables are optional and fall back to local defaults:
 | `OLLAMA_BASE_URL` | `http://localhost:11434/v1` | `llm.py` | Base URL for an OpenAI-compatible Ollama endpoint |
 | `OLLAMA_MODEL` | `qwen2.5-coder:7b` | `llm.py` | Model tag served by Ollama |
 | `DATABASE_PATH` | `documents.db` | `database.py` | Filesystem path for the SQLite metadata database |
+| `FAISS_INDEX_PATH` | `faiss_index.bin` | `vector_store.py` | Filesystem path for the persisted FAISS index |
 
 Example override in PowerShell:
 
@@ -232,7 +282,7 @@ enableXsrfProtection = false
 port = 8501
 ```
 
-> **Note:** `INDEX_FILE` (`faiss_index.bin`), `EMBEDDING_MODEL_NAME` (`all-MiniLM-L6-v2`), `chunk_size=1500`, `overlap=200`, `top_k=3`, and `timeout=60.0` are currently defined as module/call-site constants rather than environment variables.
+> **Note:** `EMBEDDING_MODEL_NAME` (`all-MiniLM-L6-v2`), `chunk_size=1500`, `overlap=200`, `top_k=3`, and `timeout=60.0` are currently defined as module/call-site constants rather than environment variables.
 
 ---
 

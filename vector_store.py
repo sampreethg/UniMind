@@ -5,7 +5,7 @@ from sentence_transformers import SentenceTransformer
 from typing import List, Dict, Any
 import database
 
-INDEX_FILE = "faiss_index.bin"
+INDEX_FILE = os.getenv("FAISS_INDEX_PATH", "faiss_index.bin")
 EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
 
 class VectorStore:
